@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guide technique et pédagogique du projet Java DentalPro.">
+  <title>DentalPro — Guide de soutenance</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigation principale">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5c-6 0-8 4-13 4-4 0-6 4-6 10 0 7 4 10 6 17 1 4 3 7 6 7 4 0 3-12 7-12s3 12 7 12c3 0 5-3 6-7 2-7 6-10 6-17 0-6-2-10-6-10-5 0-7-4-13-4Z"/></svg></span>
+        <span><strong>DentalPro</strong><small>Guide du projet Java</small></span>
+      </div>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs"><span aria-hidden="true">☰</span> Sommaire</button>
+      <nav id="nav-tabs" class="nav-tabs" aria-label="Chapitres" role="tablist" aria-orientation="vertical">
+        <button role="tab" aria-selected="true" aria-controls="vue-ensemble" id="tab-vue-ensemble" data-tab="vue-ensemble"><span>01</span>Vue d’ensemble</button>
+        <button role="tab" aria-selected="false" aria-controls="choix" id="tab-choix" data-tab="choix" tabindex="-1"><span>02</span>Choix techniques</button>
+        <button role="tab" aria-selected="false" aria-controls="explorateur" id="tab-explorateur" data-tab="explorateur" tabindex="-1"><span>03</span>Fichiers</button>
+        <button role="tab" aria-selected="false" aria-controls="architecture" id="tab-architecture" data-tab="architecture" tabindex="-1"><span>04</span>Architecture & classes</button>
+        <button role="tab" aria-selected="false" aria-controls="donnees" id="tab-donnees" data-tab="donnees" tabindex="-1"><span>05</span>Données & transactions</button>
+        <button role="tab" aria-selected="false" aria-controls="securite" id="tab-securite" data-tab="securite" tabindex="-1"><span>06</span>Sécurité & limites</button>
+        <button role="tab" aria-selected="false" aria-controls="execution" id="tab-execution" data-tab="execution" tabindex="-1"><span>07</span>Exécution & tests</button>
+        <button role="tab" aria-selected="false" aria-controls="soutenance" id="tab-soutenance" data-tab="soutenance" tabindex="-1"><span>08</span>Soutenance & Q/R</button>
+      </nav>
+      <div class="sidebar-foot"><span class="status-dot"></span> Instantané vérifié<br><strong>02 décembre 2026</strong></div>
+    </aside>
+
+    <main id="contenu" class="main">
+      <header class="topbar">
+        <div><span class="eyebrow">Cabinet médical • application de bureau</span><h1 id="page-title">Comprendre DentalPro</h1></div>
+        <div class="top-actions"><button id="theme-toggle" class="icon-btn" type="button" aria-label="Activer le thème sombre" title="Changer de thème"><span aria-hidden="true">◐</span></button><span class="snapshot">Java 21 vérifié · MySQL 8.4</span></div>
+      </header>
+
+      <section id="vue-ensemble" class="tab-panel active" role="tabpanel" aria-labelledby="tab-vue-ensemble">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="kicker">Le fil rouge en 30 secondes</span>
+            <h2>Une application Swing en couches, centrée sur des règles métier transactionnelles.</h2>
+            <p>DentalPro est un client de bureau Java qui orchestre les parcours d’un cabinet : connexion, patients, agenda, consultation, facturation et indicateurs. L’interface ne parle jamais directement à MySQL.</p>
+            <div class="hero-actions"><button class="primary go-tab" data-target="architecture">Explorer l’architecture <span aria-hidden="true">→</span></button><button class="secondary go-tab" data-target="soutenance">Préparer la soutenance</button></div>
+          </div>
+          <div class="hero-visual" aria-label="Flux principal de l’application">
+            <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+            <div class="core"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5c-6 0-8 4-13 4-4 0-6 4-6 10 0 7 4 10 6 17 1 4 3 7 6 7 4 0 3-12 7-12s3 12 7 12c3 0 5-3 6-7 2-7 6-10 6-17 0-6-2-10-6-10-5 0-7-4-13-4Z"/></svg><strong>DentalPro</strong><small>ClinicService</small></div>
+            <span class="sat s1">Swing</span><span class="sat s2">JDBC</span><span class="sat s3">MySQL</span><span class="sat s4">RBAC</span>
+          </div>
+        </div>
+
+        <div class="facts" aria-label="Faits clés">
+          <article><span class="fact-icon purple">J</span><div><strong>Java 21</strong><small>Exécuté et testé ; Java 27 reste la cible nominale</small></div></article>
+          <article><span class="fact-icon teal">12</span><div><strong>tests réussis</strong><small>3 règles + 8 MySQL + 1 interface Swing</small></div></article>
+          <article><span class="fact-icon coral">12</span><div><strong>captures Swing</strong><small>Recette visuelle native, pas une application web</small></div></article>
+          <article><span class="fact-icon gold">8.4</span><div><strong>MySQL</strong><small>JDBC, contraintes SQL et verrous de lignes</small></div></article>
+        </div>
+
+        <div class="section-head"><div><span class="kicker">Architecture réelle</span><h2>Du clic utilisateur au commit SQL</h2></div><p>Chaque couche a une responsabilité nette. Cliquez sur une étape pour lire son rôle.</p></div>
+        <div class="flow-map" id="overview-flow">
+          <button class="flow-node selected" data-flow="view"><span>1</span><strong>ClinicWindow</strong><small>Vue Swing</small></button><i aria-hidden="true">→</i>
+          <button class="flow-node" data-flow="controller"><span>2</span><strong>ClinicController</strong><small>SwingWorker</small></button><i aria-hidden="true">→</i>
+          <button class="flow-node" data-flow="service"><span>3</span><strong>ClinicService</strong><small>Règles métier</small></button><i aria-hidden="true">→</i>
+          <button class="flow-node" data-flow="repository"><span>4</span><strong>Repository JDBC</strong><small>SQL paramétré</small></button><i aria-hidden="true">→</i>
+          <button class="flow-node" data-flow="db"><span>5</span><strong>MySQL</strong><small>Données & contraintes</small></button>
+        </div>
+        <div class="flow-detail" id="flow-detail" aria-live="polite"><span>01 — Interface</span><strong>ClinicWindow collecte la saisie et affiche des projections adaptées au rôle.</strong><p>La fenêtre utilise CardLayout pour les modules. Aucun SQL ni règle transactionnelle ne vit dans la vue ; les champs sensibles sont effacés après usage.</p></div>
+
+        <div class="two-col">
+          <article class="card"><span class="card-label">Parcours métier</span><h3>Une chaîne cohérente, pas des écrans isolés</h3><ol class="journey"><li><b>Patient</b><span>Fiche + dossier créés atomiquement</span></li><li><b>Agenda</b><span>Créneau sans chevauchement</span></li><li><b>Consultation</b><span>Brouillon de l’auteur, puis validation</span></li><li><b>Facture</b><span>Prix figés, numéro unique</span></li><li><b>Paiement</b><span>UUID idempotent, reste contrôlé</span></li></ol></article>
+          <article class="card contrast"><span class="card-label">À dire au professeur</span><blockquote>« L’interface est native Swing. Le guide que vous consultez est seulement un support pédagogique statique : il ne pilote ni l’application ni la base. »</blockquote><div class="chips"><span>Sans Spring</span><span>Sans REST</span><span>Sans backend web</span><span>Sans CDN</span></div></article>
+        </div>
+      </section>
+
+      <section id="choix" class="tab-panel" role="tabpanel" aria-labelledby="tab-choix" hidden>
+        <div class="page-intro"><span class="kicker">Décisions expliquées</span><h2>Pourquoi cette pile technique ?</h2><p>Chaque choix répond au contexte pédagogique, au besoin d’une application locale et aux contraintes de cohérence métier.</p></div>
+        <div class="choice-grid">
+          <article class="choice-card"><span class="choice-no">01</span><h3>Java 21 / cible 27</h3><p>Typage statique, écosystème mature et adéquation au cours.</p><details><summary>Pourquoi deux versions ?</summary><p>Le POM vise Java 27 et Lombok 1.18.48. Le profil automatique <code>poste-jdk21</code> a produit le bytecode testé avec Java 21 et Lombok 1.18.34. Java 27 n’a pas encore été validé.</p></details></article>
+          <article class="choice-card"><span class="choice-no">02</span><h3>Swing + FlatLaf 3.6.2</h3><p>Interface native sans serveur web, enrichie par un rendu moderne.</p><details><summary>Pourquoi pas JavaFX ou HTML ?</summary><p>Swing correspond au socle existant et réduit le coût de migration. FlatLaf améliore l’apparence sans changer le modèle d’événements. Ce guide HTML reste indépendant.</p></details></article>
+          <article class="choice-card"><span class="choice-no">03</span><h3>JDBC direct</h3><p>Transactions et SQL visibles, utiles à expliquer en soutenance.</p><details><summary>Pourquoi pas Hibernate ?</summary><p>JDBC garde explicites les requêtes préparées, verrous <code>FOR UPDATE</code>, projections et limites transactionnelles. Le coût est davantage de mapping manuel.</p></details></article>
+          <article class="choice-card"><span class="choice-no">04</span><h3>MySQL 8.4</h3><p>Contraintes relationnelles, DECIMAL, verrous et compatibilité du sujet.</p><details><summary>Ce que la base garantit</summary><p>PK/FK, UNIQUE, CHECK, historique restrictif et concurrence sur les ressources critiques. Les services ajoutent les règles d’état et de droits.</p></details></article>
+          <article class="choice-card"><span class="choice-no">05</span><h3>BCrypt 0.4</h3><p>Empreintes salées et coût adaptatif pour les mots de passe.</p><details><summary>Contrat mot de passe</summary><p>8 caractères minimum, 72 octets UTF‑8 maximum, tableaux <code>char[]</code> effacés après usage. Les erreurs d’authentification restent génériques.</p></details></article>
+          <article class="choice-card"><span class="choice-no">06</span><h3>Maven + Wrapper 3.9.12</h3><p>Build reproductible sans imposer une installation Maven globale.</p><details><summary>Plugins clés</summary><p>Surefire 3.5.4 exécute JUnit 5.10.3 ; Shade 3.5.0 fabrique le JAR avec les services JDBC ; jpackage crée l’image Windows.</p></details></article>
+          <article class="choice-card"><span class="choice-no">07</span><h3>JUnit + vrais tests MySQL</h3><p>Les règles pures, les transactions réelles et le rendu Swing sont couverts.</p><details><summary>Portée de la recette</summary><p>12 tests réussis sur la base locale dédiée. Cette preuve ne constitue ni un audit de sécurité ni une garantie de production.</p></details></article>
+          <article class="choice-card"><span class="choice-no">08</span><h3>Outils de livraison</h3><p>Wrapper, scripts PowerShell, jpackage et Docker Compose facultatif.</p><details><summary>Limite vérifiée</summary><p>Le chemin natif MySQL a été exécuté. Compose est documenté mais n’a pas été testé. IntelliJ reste optionnel.</p></details></article>
+        </div>
+        <div class="decision-table-wrap"><table><caption>Versions à connaître</caption><thead><tr><th>Élément</th><th>Version</th><th>Statut</th><th>Rôle</th></tr></thead><tbody><tr><td>Java</td><td>21.0.11</td><td><span class="pill ok">vérifié</span></td><td>Runtime et bytecode actuels</td></tr><tr><td>Java</td><td>27</td><td><span class="pill warn">nominal</span></td><td>Cible du POM à revalider</td></tr><tr><td>MySQL / Connector</td><td>8.4.0</td><td><span class="pill ok">vérifié</span></td><td>Persistance relationnelle</td></tr><tr><td>FlatLaf</td><td>3.6.2</td><td><span class="pill ok">intégré</span></td><td>Look & feel Swing</td></tr><tr><td>jBCrypt</td><td>0.4</td><td><span class="pill ok">intégré</span></td><td>Empreintes de mots de passe</td></tr><tr><td>JUnit Jupiter</td><td>5.10.3</td><td><span class="pill ok">12 tests</span></td><td>Recette automatisée</td></tr></tbody></table></div>
+      </section>
+
+      <section id="explorateur" class="tab-panel" role="tabpanel" aria-labelledby="tab-explorateur" hidden>
+        <div class="page-intro"><span class="kicker">Cartographie du dépôt</span><h2>Chaque fichier, replacé dans son rôle</h2><p>Inventaire des sources écrites et maintenues, au 02/12/2026. Les artefacts générés et configurations locales sont volontairement exclus.</p></div>
+        <div class="inventory-toolbar"><label for="file-search"><span>Rechercher</span><input id="file-search" type="search" placeholder="Ex. transaction, ClinicService, SQL…" autocomplete="off"></label><div class="filter-row" id="file-filters" aria-label="Filtrer l’inventaire"></div><span id="file-count" class="count-badge" aria-live="polite"></span></div>
+        <div class="explorer-layout">
+          <div class="tree-panel"><div class="tree-head"><strong>Projet DentalPro</strong><button id="expand-all" class="text-btn" type="button">Tout déplier</button></div><div id="file-tree" class="file-tree" aria-label="Explorateur des fichiers"></div></div>
+          <aside id="file-inspector" class="inspector" aria-live="polite"><span class="inspector-type">Sélection</span><h3>Choisissez un fichier</h3><p>Son rôle, son statut et son rapport avec le chemin d’exécution actif apparaîtront ici.</p></aside>
+        </div>
+        <details class="exclusions"><summary>Ce que l’inventaire exclut — et pourquoi</summary><div><p><strong><code>target/</code>, <code>Executable/DentalPro/</code></strong> : résultats du build ou image runtime, reproductibles.</p><p><strong><code>.tools/</code>, <code>runtime/</code>, données MySQL</strong> : outils téléchargés et état local volumineux.</p><p><strong>Configurations locales et <code>.env</code></strong> : peuvent contenir des secrets ; seuls les noms de modèles sont mentionnés.</p><p><strong>PDF, images et binaires</strong> : documents sources ou artefacts non exécutables, hors inventaire du code.</p></div></details>
+      </section>
+
+      <section id="architecture" class="tab-panel" role="tabpanel" aria-labelledby="tab-architecture" hidden>
+        <div class="page-intro"><span class="kicker">Responsabilités & dépendances</span><h2>Une architecture en couches assemblée sans framework</h2><p><code>ApplicationContext</code> construit un graphe unique. Le chemin actif passe par les modules <code>clinic</code> ; les anciens modules restent comme référence, sans branchement au démarrage actuel.</p></div>
+        <div class="arch-stack">
+          <div class="arch-layer ui"><span>Interface</span><strong>ClinicWindow</strong><p>CardLayout, formulaires, tables, dialogues et impression</p></div>
+          <div class="arch-arrow">↓ <small>événements / DTO</small></div>
+          <div class="arch-layer control"><span>Contrôle</span><strong>ClinicController</strong><p>Actions, SwingWorker, tickets de requête et epoch de session</p></div>
+          <div class="arch-arrow">↓ <small>cas d’usage typés</small></div>
+          <div class="arch-layer service"><span>Métier</span><strong>ClinicService + interfaces</strong><p>RBAC, validation, états, transactions et orchestration</p></div>
+          <div class="arch-arrow">↓ <small>contrats de persistance</small></div>
+          <div class="arch-layer repo"><span>Données</span><strong>WorkflowRepository / JdbcClinicRepository</strong><p>Requêtes préparées, projections, verrous et mapping</p></div>
+          <div class="arch-arrow">↓ <small>connexion par cas d’usage</small></div>
+          <div class="arch-layer database"><span>Stockage</span><strong>MySQL 8.4</strong><p>Contraintes, index, isolation READ COMMITTED et historique</p></div>
+        </div>
+        <div class="class-grid">
+          <article><span class="class-tag entry">Entrée</span><h3>App</h3><p>Analyse les options CLI, initialise le contexte et ouvre l’interface sur l’EDT.</p><code>main(String[])</code></article>
+          <article><span class="class-tag config">Assemblage</span><h3>ApplicationContext</h3><p>Singleton qui câble configuration, provider, schéma, repository, services, contrôleur et fenêtre.</p><code>getInstance() · getBean()</code></article>
+          <article><span class="class-tag dto">Contrats</span><h3>ClinicDtos</h3><p>Regroupe commandes, projections, états et erreurs. Les vues de caisse excluent les observations cliniques.</p><code>record · enum</code></article>
+          <article><span class="class-tag service">Façade</span><h3>ClinicServiceImpl</h3><p>Façade des parcours ; délègue auth et patient puis applique agenda, clinique, caisse et indicateurs.</p><code>implements 6 use cases</code></article>
+          <article><span class="class-tag repo">Persistance</span><h3>WorkflowRepository</h3><p>Implémente les opérations JDBC du workflow, y compris les lectures verrouillées et projections.</p><code>ClinicWorkflowRepository</code></article>
+          <article><span class="class-tag ui">Asynchrone</span><h3>ClinicController</h3><p>Déporte les appels JDBC via SwingWorker et ignore les retours d’une ancienne session.</p><code>Action · worker()</code></article>
+        </div>
+        <div class="legacy-callout"><div class="legacy-icon">↺</div><div><span class="kicker">Deux générations de code</span><h3>Pourquoi conserver les anciens modules ?</h3><p>Les packages historiques <code>dto/patient</code>, <code>service/patient</code>, <code>service/security</code>, <code>repository/api</code>, <code>repository/mySql</code> et certaines vues documentent le travail initial du professeur. Ils ne sont plus assemblés dans le chemin actif, car ils partageaient une connexion et pouvaient charger des données cliniques dans un contexte administratif.</p></div></div>
+      </section>
+
+      <section id="donnees" class="tab-panel" role="tabpanel" aria-labelledby="tab-donnees" hidden>
+        <div class="page-intro"><span class="kicker">Cohérence par conception</span><h2>Modèle relationnel et transactions critiques</h2><p>La base protège la structure ; les services protègent les règles d’état, les droits et la concurrence.</p></div>
+        <div class="erd" aria-label="Relations principales du modèle de données">
+          <div class="entity e-users"><b>utilisateurs</b><small>1</small></div><span class="relation r1">possède N</span><div class="entity e-roles"><b>utilisateur_roles</b><small>N ↔ N rôles</small></div>
+          <div class="entity e-patient"><b>patients</b><small>1</small></div><span class="relation r2">1 — 1</span><div class="entity e-record"><b>dossiers_medicaux</b><small>1</small></div>
+          <span class="relation r3">0 — N</span><div class="entity e-rdv"><b>rendez_vous</b><small>agenda</small></div><span class="relation r4">0 — 1</span><div class="entity e-consult"><b>consultations</b><small>clinique</small></div>
+          <span class="relation r5">0 — N</span><div class="entity e-act"><b>interventions</b><small>prix figé</small></div>
+          <span class="relation r6">0 — 1</span><div class="entity e-invoice"><b>factures</b><small>numéro unique</small></div><span class="relation r7">0 — N</span><div class="entity e-pay"><b>paiements</b><small>UUID unique</small></div>
+        </div>
+        <div class="transaction-tabs" role="tablist" aria-label="Scénarios transactionnels"><button role="tab" aria-selected="true" data-tx="patient">Patient</button><button role="tab" aria-selected="false" data-tx="agenda">Agenda</button><button role="tab" aria-selected="false" data-tx="consultation">Consultation</button><button role="tab" aria-selected="false" data-tx="paiement">Paiement</button></div>
+        <div id="transaction-view" class="transaction-view" aria-live="polite"></div>
+        <div class="invariant-grid"><article><b>Argent exact</b><p><code>BigDecimal</code> côté Java, <code>DECIMAL(12,2)</code> côté SQL. Aucun <code>double</code>.</p></article><article><b>Temps maîtrisé</b><p>Stockage UTC, affichage <code>Africa/Casablanca</code>, périodes semi-ouvertes [début, fin[.</p></article><article><b>Historique stable</b><p>Archivage des patients, prix et libellés figés, factures non remplacées.</p></article><article><b>Concurrence explicite</b><p>READ COMMITTED, ordre de verrouillage stable et lignes critiques verrouillées.</p></article></div>
+      </section>
+
+      <section id="securite" class="tab-panel" role="tabpanel" aria-labelledby="tab-securite" hidden>
+        <div class="page-intro"><span class="kicker">Défense en profondeur</span><h2>Contrôles livrés, frontières et améliorations</h2><p>Le discours distingue les mesures vérifiées des protections attendues dans un vrai environnement de production.</p></div>
+        <div class="security-grid">
+          <article class="security-card delivered"><span>✓ Livré</span><h3>Authentification</h3><ul><li>BCrypt, sel par empreinte</li><li>Erreur générique login / mot de passe</li><li>Compte actif contrôlé à chaque action</li><li>Rôles rechargés depuis la base</li></ul></article>
+          <article class="security-card delivered"><span>✓ Livré</span><h3>Autorisation</h3><ul><li>RBAC fixe par union des rôles</li><li>Dernier administrateur protégé</li><li>Auteur dérivé de la session</li><li>Projection caisse sans données cliniques</li></ul></article>
+          <article class="security-card delivered"><span>✓ Livré</span><h3>Données</h3><ul><li>PreparedStatement</li><li>Tri sur liste blanche</li><li>Transactions avec rollback métier</li><li>FK, UNIQUE, CHECK et verrous</li></ul></article>
+          <article class="security-card limit"><span>△ Limite locale</span><h3>Transport & secrets</h3><ul><li>Exemple MySQL local sans TLS</li><li>Configuration externe au JAR</li><li>Variables <code>CLINIC_DB_*</code></li><li>Aucun secret publié dans ce guide</li></ul></article>
+        </div>
+        <div class="rbac-wrap"><h3>Matrice des droits</h3><div class="decision-table-wrap"><table><thead><tr><th>Capacité</th><th>Admin</th><th>Secrétaire</th><th>Médecin</th></tr></thead><tbody><tr><td>Profil personnel</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>Comptes & cabinet</td><td>✓</td><td>—</td><td>—</td></tr><tr><td>Patients & agenda</td><td>—</td><td>✓</td><td>✓</td></tr><tr><td>Clinique & actes</td><td>—</td><td>—</td><td>Ses brouillons</td></tr><tr><td>Factures</td><td>—</td><td>Écriture</td><td>Lecture</td></tr><tr><td>Paiements</td><td>—</td><td>✓</td><td>Seulement si rôle secrétaire combiné</td></tr></tbody></table></div></div>
+        <div class="limits-roadmap"><h3>Ce qu’il faudrait ajouter avant une vraie production</h3><div class="roadmap"><article><span>Priorité 1</span><b>TLS MySQL et gestionnaire de secrets</b><p>Chiffrer le transport, supprimer les comptes locaux trop permissifs et faire tourner les secrets.</p></article><article><span>Priorité 2</span><b>MFA, audit et supervision</b><p>Tracer les actions sensibles, centraliser les journaux et alerter sur les anomalies.</p></article><article><span>Priorité 3</span><b>Sauvegardes et reprise testée</b><p>Définir RPO/RTO, chiffrer au repos et restaurer régulièrement en environnement isolé.</p></article><article><span>Priorité 4</span><b>Durcissement opérationnel</b><p>Pool JDBC, moindre privilège, politique de postes, mises à jour et revue de sécurité externe.</p></article></div><p class="note">Le projet n’est présenté ni comme certifié, ni comme audité contre les vulnérabilités, ni comme prêt pour la production.</p></div>
+      </section>
+
+      <section id="execution" class="tab-panel" role="tabpanel" aria-labelledby="tab-execution" hidden>
+        <div class="page-intro"><span class="kicker">Reproduire sans improviser</span><h2>Construire, configurer, tester et livrer</h2><p>Les commandes utilisent des chemins relatifs et des valeurs génériques. La configuration réelle reste locale et hors du dépôt.</p></div>
+        <div class="run-grid">
+          <article class="run-card"><span>1</span><h3>Construire</h3><div class="command"><code>.\mvnw.cmd clean verify</code><button class="copy" data-copy=".\mvnw.cmd clean verify" aria-label="Copier la commande">Copier</button></div><p>Compile l’agrégateur puis le module, exécute les tests et produit le JAR ombré.</p></article>
+          <article class="run-card"><span>2</span><h3>Contrôler la configuration</h3><div class="command"><code>java -jar &lt;chemin-du-jar&gt; --config &lt;config-locale&gt; --check-config</code><button class="copy" data-copy="java -jar &lt;chemin-du-jar&gt; --config &lt;config-locale&gt; --check-config" aria-label="Copier la commande">Copier</button></div><p>Lecture seule : pilote, connexion, produit MySQL, version majeure et schéma.</p></article>
+          <article class="run-card"><span>3</span><h3>Préparer la démo locale</h3><div class="command"><code>.\start-demo.cmd</code><button class="copy" data-copy=".\start-demo.cmd" aria-label="Copier la commande">Copier</button></div><p>Prépare MySQL natif local, conserve ses données et lance l’application. Le premier démarrage requiert Internet.</p></article>
+          <article class="run-card"><span>4</span><h3>Scénario vérifiable</h3><div class="command"><code>java -jar &lt;jar&gt; --config &lt;config&gt; --demo-scenario puis --verify-demo 1</code><button class="copy" data-copy="java -jar &lt;jar&gt; --config &lt;config&gt; --demo-scenario puis --verify-demo 1" aria-label="Copier la commande">Copier</button></div><p>Crée un parcours de démonstration, puis vérifie sa persistance dans une seconde exécution.</p></article>
+        </div>
+        <div class="evidence-board"><div><span class="kicker">Recette déjà observée</span><h3>12 tests · 0 erreur · 0 ignoré</h3><p>MySQL natif sur le port local dédié, avec relance serveur et vérification de persistance.</p></div><div class="test-bars"><div><span>Règles métier</span><i style="--w:100%"></i><b>3/3</b></div><div><span>Intégration MySQL</span><i style="--w:100%"></i><b>8/8</b></div><div><span>Interface Swing</span><i style="--w:100%"></i><b>1/1</b></div></div></div>
+        <div class="bench"><div><span class="kicker">Mesures locales bornées</span><h3>Performances observées</h3><p>Machine locale i7‑6820HQ, 8 processeurs logiques, Java 21, Windows 10, MySQL 8.4.</p></div><article><b>1 000 patients</b><strong>70 · 56 · 45 ms</strong><small>3 exécutions</small></article><article><b>10 000 factures</b><strong>385 · 393 · 434 ms</strong><small>3 exécutions</small></article></div>
+        <div class="delivery"><h3>Livrables d’exécution</h3><ul><li><code>target/DentalPro.jar</code> — JAR autonome, Java requis.</li><li><code>Executable/DentalPro/DentalPro.exe</code> — image Windows avec runtime, base requise.</li><li><code>start-demo.cmd</code> — préparation locale et lancement.</li></ul><p>Compose est une option documentée, non exécutée. Les migrations DDL MySQL sont additives et idempotentes, mais non transactionnelles : sauvegarde obligatoire avant migration.</p></div>
+        <div class="delivery"><h3>Publier ce guide sur GitHub Pages</h3><p>Placer uniquement ces trois fichiers à la racine d’une branche, puis ouvrir <strong>Settings → Pages → Deploy from a branch → main / (root) → Save</strong>. GitHub exécute son workflow Pages géré : aucun quatrième fichier YAML n’est nécessaire. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">Documentation officielle GitHub Pages</a>.</p></div>
+      </section>
+
+      <section id="soutenance" class="tab-panel" role="tabpanel" aria-labelledby="tab-soutenance" hidden>
+        <div class="page-intro"><span class="kicker">Présenter avec méthode</span><h2>Un fil de soutenance clair, preuves à l’appui</h2><p>Commencez par le besoin, montrez un parcours, expliquez une transaction critique, puis assumez les limites.</p></div>
+        <div class="presentation-timeline"><article><span>00–01 min</span><b>Problème & périmètre</b><p>Cabinet local, trois rôles, six domaines fonctionnels. Distinguer application Swing et support web.</p></article><article><span>01–03 min</span><b>Architecture</b><p>Tracer App → contexte → vue → contrôleur → service → repository → MySQL.</p></article><article><span>03–06 min</span><b>Démonstration</b><p>Patient → rendez-vous → consultation → facture → paiement, avec deux rôles si possible.</p></article><article><span>06–08 min</span><b>Règles fortes</b><p>Transaction patient, chevauchement agenda, isolation clinique, paiement idempotent.</p></article><article><span>08–10 min</span><b>Preuves & limites</b><p>12 tests, persistance, performances bornées, Java 27 et production encore à valider.</p></article></div>
+        <div class="qa-tools"><label for="qa-search">Filtrer les questions du professeur<input id="qa-search" type="search" placeholder="Ex. transaction, Swing, sécurité…"></label><button id="open-qa" class="secondary" type="button">Tout ouvrir</button></div>
+        <div class="qa-list" id="qa-list">
+          <details data-keywords="architecture spring framework"><summary>Pourquoi ne pas utiliser Spring ?</summary><p>Le besoin est une application de bureau locale. Un contexte Java léger suffit à assembler les composants, garde le chemin d’exécution visible et évite un serveur web inutile. Le compromis est un câblage manuel.</p></details>
+          <details data-keywords="swing web interface"><summary>Pourquoi Swing plutôt qu’une interface web ?</summary><p>Le socle fourni et l’objectif pédagogique sont Java desktop. Swing fonctionne avec le JDK, FlatLaf modernise le rendu et SwingWorker protège l’EDT pendant les accès JDBC.</p></details>
+          <details data-keywords="transaction patient rollback"><summary>Comment garantissez-vous qu’un patient a toujours un dossier ?</summary><p>La fiche et le dossier sont insérés sur la même connexion dans une transaction. Si le second insert échoue, le premier est annulé. Une contrainte UNIQUE impose aussi le 1–1.</p></details>
+          <details data-keywords="concurrence agenda verrou overlap"><summary>Deux utilisateurs peuvent-ils réserver le même créneau ?</summary><p>Le service verrouille les ressources dans un ordre stable, relit l’agenda sous transaction et refuse l’intersection stricte. Deux créneaux adjacents restent permis.</p></details>
+          <details data-keywords="paiement double idempotence uuid"><summary>Comment évitez-vous un double paiement ?</summary><p>Chaque soumission porte un UUID unique. La facture est verrouillée, le reste est recalculé, puis l’UUID est inséré sous contrainte UNIQUE. Une répétition identique retourne le même paiement.</p></details>
+          <details data-keywords="sécurité rbac clinique secrétaire"><summary>Une secrétaire peut-elle lire les observations médicales ?</summary><p>Non. Le service applique les permissions et la projection de facturation ne transporte que libellé, quantité et prix. Les observations et zones cliniques ne sont pas présentes dans ce DTO.</p></details>
+          <details data-keywords="java 27 version lombok"><summary>Pourquoi annoncer Java 27 si les tests utilisent Java 21 ?</summary><p>Java 27 est la cible nominale du POM. Le profil automatique 21–26 a été réellement exécuté sur 21.0.11. La compilation Java 27 et Lombok 1.18.48 doivent être rejouées avant de les revendiquer comme validées.</p></details>
+          <details data-keywords="legacy ancien code"><summary>Pourquoi garder les anciens packages ?</summary><p>Ils matérialisent la progression du projet et conservent le travail initial. Ils sont clairement marqués historiques et ne sont pas assemblés dans le boot actif, évitant les connexions partagées et projections trop larges.</p></details>
+          <details data-keywords="production audit limites"><summary>L’application est-elle prête pour la production ?</summary><p>Non. C’est un MVP pédagogique testé localement. Il manque notamment TLS MySQL, gestion centralisée des secrets, MFA, audit, sauvegardes testées, supervision et revue de sécurité externe.</p></details>
+          <details data-keywords="performance mesure garantie"><summary>Les mesures de performance sont-elles des garanties ?</summary><p>Non. Ce sont trois mesures locales sur une machine et un jeu de données précis. Elles donnent un ordre de grandeur, pas un SLA ni un test de charge distribué.</p></details>
+        </div>
+        <div class="glossary"><div><span class="kicker">Lexique express</span><h3>Les mots à employer précisément</h3></div><div id="glossary-list"><button data-definition="Objet immuable qui transporte une commande ou une projection entre couches, sans exposer l’entité persistée.">DTO</button><button data-definition="Contrôle d’accès fondé sur les rôles ; DentalPro utilise l’union explicite des rôles attribués.">RBAC</button><button data-definition="Isolation MySQL où une transaction voit les données validées avant chaque lecture.">READ COMMITTED</button><button data-definition="Même requête répétée avec la même clé : le résultat métier ne se duplique pas.">Idempotence</button><button data-definition="Composant Swing qui exécute la tâche lente hors de l’Event Dispatch Thread, puis rend le résultat sur l’interface.">SwingWorker</button><button data-definition="Verrou de ligne SQL utilisé avant une modification concurrente sensible.">FOR UPDATE</button></div><p id="glossary-definition">Sélectionnez un terme pour afficher sa définition.</p></div>
+      </section>
+
+      <footer><span>DentalPro · Guide pédagogique statique</span><span>Sans connexion réseau · Sans donnée personnelle · Instantané 02/12/2026</span></footer>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
